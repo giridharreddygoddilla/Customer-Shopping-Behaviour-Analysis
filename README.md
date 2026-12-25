@@ -22,6 +22,17 @@ Using **Python, PostgreSQL and Power BI**, the project transforms raw customer d
 
 The objective is to support informed decisions in customer engagement, product positioning, promotional strategies and loyalty programme development.
 
+### Decision brief · Subscription adoption
+
+**Test an offer with repeat shoppers before rolling it out.** The subscription gap is 5.15 percentage points across 3,900 customers. The groups differ in size, and the data cannot establish which came first, subscribing or purchasing more often.
+
+| Previous purchases | Customers | Subscribers | Subscription rate |
+| --- | ---: | ---: | ---: |
+| More than five | 3,476 | 958 | 27.56% |
+| Five or fewer | 424 | 95 | 22.41% |
+
+[Reproduce the comparison with query 9](sql/customer_behavior_sql_queries.sql). It calculates the gap before rounding. For a follow-up experiment, randomly assign eligible non-subscribers within each group to receive the offer or continue as usual. Compare new subscriptions and margin after offer costs.
+
 ## 2. 🎯 Business Questions
 
 - Which customer demographics and product categories generate the most revenue?
