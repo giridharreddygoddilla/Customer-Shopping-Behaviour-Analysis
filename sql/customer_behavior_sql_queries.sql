@@ -72,12 +72,24 @@ SELECT item_rank,category, item_purchased, total_orders
 FROM item_counts
 WHERE item_rank <=3;
  
---Q9. Are customers who are repeat buyers (more than 5 previous purchases) also likely to subscribe?
-SELECT subscription_status,
-       COUNT(customer_id) AS repeat_buyers
-FROM customer
-WHERE previous_purchases > 5
-GROUP BY subscription_status;
+-- Q9. Compare subscriptions across both purchase groups. One row per customer.
+-- Exclude unknown responses. Round only after subtracting the unrounded rates.
+WITH cohorts AS (
+    SELECT previous_purchases > 5 AS frequent,
+           COUNT(*) AS customers,
+           COUNT(*) FILTER (WHERE LOWER(TRIM(subscription_status)) = 'yes') AS subscribers
+    FROM customer
+    WHERE previous_purchases IS NOT NULL
+      AND LOWER(TRIM(subscription_status)) IN ('yes', 'no')
+    GROUP BY previous_purchases > 5
+), rates AS (
+    SELECT *, 100.0 * subscribers / NULLIF(customers, 0) AS rate_pct FROM cohorts
+)
+SELECT CASE WHEN frequent THEN 'More than five' ELSE 'Five or fewer' END AS previous_orders,
+       customers, subscribers, ROUND(rate_pct, 2) AS subscription_pct,
+       ROUND(MAX(rate_pct) FILTER (WHERE frequent) OVER ()
+           - MAX(rate_pct) FILTER (WHERE NOT frequent) OVER (), 2) AS gap_percentage_points
+FROM rates ORDER BY frequent DESC;
 
 --Q10. What is the revenue contribution of each age group? 
 SELECT 
